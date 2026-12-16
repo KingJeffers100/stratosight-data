@@ -1,0 +1,41 @@
+name: Refresh GP data
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"   # every two hours, off the hour
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore previous site so a failed fetch keeps the last good file
+        run: |
+          git fetch origin gh-pages-data --depth=1 2>/dev/null && git checkout origin/gh-pages-data -- site || true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch
+        run: python3 fetch.py
+      - name: Keep a copy of the site in a data branch
+        run: |
+          git config user.name "stratosight-bot"
+          git config user.email "stratosight-bot@users.noreply.github.com"
+          git checkout -B gh-pages-data
+          git add -f site && git commit -qm "GP data $(date -u +'%Y-%m-%d %H:%M')" || true
+          git push -f origin gh-pages-data
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
