@@ -34,6 +34,25 @@ for name, url in list((g, BASE + g) for g in GROUPS) + list(SUP.items()):
         index["groups"][name] = {"error": str(e), "fetched": None}
         ok = ok and os.path.exists(f"{OUT}/{name}.json")
 
+# Upcoming launches from Launch Library 2 (The Space Devs), free tier: one request per run.
+try:
+    text = fetch("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=60&mode=normal&format=json")
+    data = json.loads(text)
+    if "results" not in data: raise ValueError("no results")
+    with open(f"{OUT}/launches.json", "w") as f:
+        json.dump(data, f, separators=(",", ":"))
+    index["groups"]["launches"] = {"count": len(data["results"]), "fetched": int(time.time())}
+    print(f"launches: {len(data['results'])} records")
+except Exception as e:
+    print(f"launches: FAILED {e}", file=sys.stderr)
+    index["groups"]["launches"] = {"error": str(e), "fetched": None}
+
+# Static pages (methodology) ship alongside the data.
+import shutil
+if os.path.isdir("static"):
+    for name in os.listdir("static"):
+        shutil.copy(os.path.join("static", name), os.path.join("site", name))
+
 with open("site/index.json", "w") as f:
     json.dump(index, f)
 sys.exit(0 if ok else 1)
