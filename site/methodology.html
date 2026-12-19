@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StratoSight: how it works</title>
+<style>
+  body { font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #e6ecff; background: #0b1020; }
+  h1, h2 { font-weight: 600; } h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; } th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #2a3350; vertical-align: top; }
+  code { background: #161e36; padding: 0.1rem 0.3rem; border-radius: 3px; } a { color: #9fe8ff; } .muted { color: #9aa5c4; }
+</style>
+</head>
+<body>
+<h1>StratoSight: how it works</h1>
+<p class="muted">This page says exactly what the app does when it tells you what something in the sky is, what every number on a card means, and what the app cannot see. If you want to check the app's answers against an independent source, the bottom of the page tells you how.</p>
+
+<h2>The short version</h2>
+<p>Everything is computed on your phone from published astronomy and from public data feeds. Nothing about you leaves the phone except, if you turn aircraft or balloons on, a request for traffic near a point rounded to about 10&nbsp;km from where you are. There are no accounts, no analytics and no telemetry.</p>
+
+<h2>How each kind of object is positioned</h2>
+<table>
+<tr><th>Object</th><th>Method</th><th>Data</th><th>Typical error</th></tr>
+<tr><td>Stars</td><td>Catalogue position, proper motion applied, precessed to tonight's equinox</td><td>Yale Bright Star Catalogue (9,096 stars to magnitude 6.5)</td><td>Under 0.01°</td></tr>
+<tr><td>Sun</td><td>Meeus, <i>Astronomical Algorithms</i>, ch. 25</td><td>Computed</td><td>0.01°</td></tr>
+<tr><td>Moon</td><td>Meeus ch. 47 series, with the shift for your position on Earth (up to 1°)</td><td>Computed</td><td>Under 0.001°</td></tr>
+<tr><td>Planets</td><td>JPL Keplerian elements (Standish), light time, precession, nutation, aberration</td><td>Computed</td><td>Under 0.01° for inner planets, up to 0.08° for Saturn</td></tr>
+<tr><td>Satellites</td><td>SGP4 propagation of published orbital elements; sunlit test against Earth's shadow</td><td>CelesTrak GP data via this site, refreshed every two hours</td><td>Grows with element age: about 0.05° per day for low orbits, shown on every card</td></tr>
+<tr><td>Aircraft</td><td>Position the aircraft itself broadcasts (ADS-B), moved along its track between updates</td><td>adsb.lol volunteer receiver network, polled every 10 s while the view is open</td><td>Seconds of data age; a 10 s gap at 450 kt is 2.3 km, which at 20 km range is 6°</td></tr>
+<tr><td>Weather balloons</td><td>Telemetry the radiosonde itself transmits, moved with the wind between updates</td><td>SondeHub amateur receiver network</td><td>Minutes of data age</td></tr>
+<tr><td>Meteor showers</td><td>Radiant position from the shower calendar</td><td>International Meteor Organization calendar, built in</td><td>A few degrees (the radiant is an area, not a point)</td></tr>
+<tr><td>Launches</td><td>Direction and distance to the pad; shown on the horizon when within two hours and 1,500 km</td><td>Launch Library 2 (The Space Devs) via this site, refreshed every two hours</td><td>Launch times slip; the card shows when the schedule was fetched</td></tr>
+</table>
+
+<h2>What the numbers on a card mean</h2>
+<p><b>Source</b> is where the position came from. <b>Data age</b> is how old that data is: for a satellite, the age of its orbital elements; for an aircraft, seconds since its last broadcast. <b>±</b> is our estimate of the angular error from that age, in degrees. <b>Magnitude</b> is brightness on the astronomer's scale, where lower is brighter and 6 is the naked eye limit; for satellites it is an estimate from the object's size class and is labelled as such.</p>
+<p><b>Confidence</b> in "What did I see?" combines how close the object was to where you were looking, how conspicuous it is, and how many of your descriptors it fits. The card lists which descriptors fit and which do not. It is a ranking of what was there, not proof of what you saw.</p>
+
+<h2>Where the phone's pointing comes from</h2>
+<p>The gyroscope, accelerometer and magnetometer are fused on the phone. Phone compasses are poor: 5° to 15° of error is normal, and nearby iron or electronics make it worse. The app shows a warning when the magnetometer reports low accuracy, and any card has "align compass" to correct the heading against an object you can identify. After that the pointing error is typically a degree or two.</p>
+
+<h2>What the app cannot see</h2>
+<ul>
+<li>Drones. There is no public position feed.</li>
+<li>Aircraft without ADS-B, or with it switched off: most military aircraft, many light aircraft and helicopters.</li>
+<li>Aircraft outside receiver coverage. The menu shows how many aircraft are reported within 100 nautical miles; if that is none, it says so.</li>
+<li>Satellites in Earth's shadow are not visible to you; the app hides them unless you ask, except the ISS and Tiangong, which are always shown so you can find them.</li>
+<li>Birds, insects, lanterns, fireworks, reflections in windows and camera lenses, and anything else with no data.</li>
+</ul>
+<p>When nothing the app tracks matches, it says so. It does not guess.</p>
+
+<h2>Check it yourself</h2>
+<ul>
+<li>Satellites: compare an ISS pass time and direction from the app against <a href="https://www.heavens-above.com">Heavens-Above</a> for your location. They use the same orbital elements and should agree to within a minute.</li>
+<li>Planets and the Moon: compare the altitude and azimuth on a card against any planetarium program at the same time and place.</li>
+<li>Aircraft: the callsign on a card can be looked up on any flight tracker; the position will match to within the data age.</li>
+</ul>
+
+<h2>Data terms</h2>
+<p>Yale Bright Star Catalogue (Hoffleit &amp; Warren 1991), public. CelesTrak GP data, under CelesTrak's usage policy, cached here so that phones never query CelesTrak directly. adsb.lol data under the Open Database Licence. SondeHub data from the amateur community. Launch Library 2 free tier. IMO calendar, factual data. Star names are the IAU's. Algorithms from Meeus, <i>Astronomical Algorithms</i>; Vallado et al., <i>Revisiting Spacetrack Report #3</i>; Standish, <i>Keplerian Elements for Approximate Positions of the Major Planets</i>.</p>
+<p class="muted">StratoSight is independent of every data provider named here.</p>
+</body>
+</html>
